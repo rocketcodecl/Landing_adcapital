@@ -1,0 +1,137 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * AD Capital — Property Presets for the 4 Independent Subdomains
+ * Only documented facts are pre-filled; unconfirmed items remain editable in /admin.
+ */
+
+function ad_property_presets(): array
+{
+    return [
+        'burgos80' => [
+            'property_slug' => 'burgos80',
+            'subdomain' => 'burgos80.adcapital.cl',
+            'brand_name' => 'AD Capital',
+            'property_name' => 'Burgos 80',
+            'unit_label' => 'Piso 11 · Oficina 1101',
+            'address' => 'Calle Burgos 80, Las Condes, Santiago',
+            'operation_type' => 'Arriendo Corporativo',
+            'surface_sqm' => '228',
+            'floor_number' => '11',
+            'parking_spaces' => '6',
+            'storage_units' => '1',
+            'hero_headline' => 'Burgos 80',
+            'hero_subheadline' => 'Oficina corporativa habilitada con terminaciones de primer nivel, 6 estacionamientos y 1 bodega en el eje Apoquindo.',
+            'hero_video_note' => 'Material audiovisual provisional · Reemplazable desde /admin',
+            'presentation_title' => 'Oficina corporativa habilitada con terminaciones de primer nivel en el eje Apoquindo.',
+            'presentation_body' => 'Emplazada en el piso 11 de Calle Burgos 80, la Oficina 1101 ofrece una planta de 228 m² lista para operar, diseñada para firmas que requieren una distribución equilibrada entre áreas representativas de recepción, salas de directorio, privados ejecutivos y zona operativa abierta.',
+            'program_items_json' => json_encode([
+                'Recepción y sala de espera',
+                'Oficinas privadas',
+                'Dos salas de reuniones',
+                'Estaciones de trabajo',
+                'Servicios higiénicos',
+                'Cafetería',
+            ], JSON_UNESCAPED_UNICODE),
+            'commercial_conditions_json' => json_encode([
+                ['label' => 'Canon de arriendo', 'value' => 'Disponible bajo consulta comercial directa'],
+                ['label' => 'Gastos comunes', 'value' => 'Antecedente por confirmar según liquidación vigente'],
+                ['label' => 'Disponibilidad y plazos', 'value' => 'A confirmar con equipo comercial AD Capital'],
+                ['label' => 'Mobiliario y condiciones específicas', 'value' => 'Validación presencial o vía ficha comercial'],
+            ], JSON_UNESCAPED_UNICODE),
+            'connectivity_queries_json' => json_encode([
+                ['id' => 'main', 'label' => 'Burgos 80 (Oficina 1101)', 'category' => 'Inmueble', 'query' => 'Burgos 80, Las Condes, Santiago, Chile'],
+                ['id' => 'axis', 'label' => 'Avenida Apoquindo', 'category' => 'Eje Vial', 'query' => 'Avenida Apoquindo con Burgos, Las Condes, Santiago, Chile'],
+                ['id' => 'metro1', 'label' => 'Metro Alcántara (L1)', 'category' => 'Metro', 'query' => 'Metro Alcántara, Las Condes, Santiago, Chile'],
+                ['id' => 'metro2', 'label' => 'Metro Escuela Militar (L1)', 'category' => 'Metro', 'query' => 'Metro Escuela Militar, Las Condes, Santiago, Chile'],
+            ], JSON_UNESCAPED_UNICODE),
+            'accent_color' => '#1E3A2F',
+            'canvas_color' => '#F5F4F0',
+        ],
+        'centenario' => [
+            'property_slug' => 'centenario',
+            'subdomain' => 'centenario.adcapital.cl',
+            'brand_name' => 'AD Capital',
+            'property_name' => 'Torre Centenario',
+            'unit_label' => 'Configurar piso / unidad en /admin',
+            'address' => 'Santiago, Chile (confirmar dirección exacta en /admin)',
+            'operation_type' => 'Arriendo Corporativo',
+            'surface_sqm' => 'Por confirmar',
+            'floor_number' => 'Por confirmar',
+            'parking_spaces' => 'Por confirmar',
+            'storage_units' => 'Por confirmar',
+            'hero_headline' => 'Torre Centenario',
+            'hero_subheadline' => 'Espacio corporativo comercializado por AD Capital. Edite superficies, fotografías y planos desde /admin.',
+            'hero_video_note' => 'Suba el video definitivo del inmueble desde /admin',
+            'presentation_title' => 'Edificio corporativo Torre Centenario — Presentación editable en /admin.',
+            'presentation_body' => 'Complete aquí los antecedentes arquitectónicos confirmados de Torre Centenario una vez validada la ficha comercial.',
+            'program_items_json' => json_encode(['Programa interior por confirmar en /admin'], JSON_UNESCAPED_UNICODE),
+            'commercial_conditions_json' => json_encode([
+                ['label' => 'Canon de arriendo', 'value' => 'Disponible bajo consulta comercial directa'],
+                ['label' => 'Disponibilidad', 'value' => 'A confirmar con equipo comercial AD Capital'],
+            ], JSON_UNESCAPED_UNICODE),
+            'connectivity_queries_json' => json_encode([
+                ['id' => 'main', 'label' => 'Torre Centenario', 'category' => 'Inmueble', 'query' => 'Torre Centenario, Santiago, Chile'],
+            ], JSON_UNESCAPED_UNICODE),
+            'accent_color' => '#1E3A2F',
+            'canvas_color' => '#F5F4F0',
+        ],
+        'elbosque' => [
+            'property_slug' => 'elbosque',
+            'subdomain' => 'elbosque.adcapital.cl',
+            'brand_name' => 'AD Capital',
+            'property_name' => 'Torre El Bosque',
+            'unit_label' => 'Configurar piso / unidad en /admin',
+            'address' => 'Las Condes, Santiago, Chile (confirmar dirección exacta en /admin)',
+            'operation_type' => 'Arriendo Corporativo',
+            'surface_sqm' => 'Por confirmar',
+            'floor_number' => 'Por confirmar',
+            'parking_spaces' => 'Por confirmar',
+            'storage_units' => 'Por confirmar',
+            'hero_headline' => 'Torre El Bosque',
+            'hero_subheadline' => 'Espacio corporativo comercializado por AD Capital. Edite superficies, fotografías y planos desde /admin.',
+            'hero_video_note' => 'Suba el video definitivo del inmueble desde /admin',
+            'presentation_title' => 'Edificio corporativo Torre El Bosque — Presentación editable en /admin.',
+            'presentation_body' => 'Complete aquí los antecedentes arquitectónicos confirmados de Torre El Bosque una vez validada la ficha comercial.',
+            'program_items_json' => json_encode(['Programa interior por confirmar en /admin'], JSON_UNESCAPED_UNICODE),
+            'commercial_conditions_json' => json_encode([
+                ['label' => 'Canon de arriendo', 'value' => 'Disponible bajo consulta comercial directa'],
+                ['label' => 'Disponibilidad', 'value' => 'A confirmar con equipo comercial AD Capital'],
+            ], JSON_UNESCAPED_UNICODE),
+            'connectivity_queries_json' => json_encode([
+                ['id' => 'main', 'label' => 'Torre El Bosque', 'category' => 'Inmueble', 'query' => 'Avenida El Bosque Norte, Las Condes, Santiago, Chile'],
+            ], JSON_UNESCAPED_UNICODE),
+            'accent_color' => '#1E3A2F',
+            'canvas_color' => '#F5F4F0',
+        ],
+        'capitales' => [
+            'property_slug' => 'capitales',
+            'subdomain' => 'capitales.adcapital.cl',
+            'brand_name' => 'AD Capital',
+            'property_name' => 'Edificio de Capitales',
+            'unit_label' => 'Configurar piso / unidad en /admin',
+            'address' => 'Santiago, Chile (confirmar dirección exacta en /admin)',
+            'operation_type' => 'Arriendo Corporativo',
+            'surface_sqm' => 'Por confirmar',
+            'floor_number' => 'Por confirmar',
+            'parking_spaces' => 'Por confirmar',
+            'storage_units' => 'Por confirmar',
+            'hero_headline' => 'Edificio de Capitales',
+            'hero_subheadline' => 'Espacio corporativo comercializado por AD Capital. Edite superficies, fotografías y planos desde /admin.',
+            'hero_video_note' => 'Suba el video definitivo del inmueble desde /admin',
+            'presentation_title' => 'Edificio de Capitales — Presentación editable en /admin.',
+            'presentation_body' => 'Complete aquí los antecedentes arquitectónicos confirmados de Edificio de Capitales una vez validada la ficha comercial.',
+            'program_items_json' => json_encode(['Programa interior por confirmar en /admin'], JSON_UNESCAPED_UNICODE),
+            'commercial_conditions_json' => json_encode([
+                ['label' => 'Canon de arriendo', 'value' => 'Disponible bajo consulta comercial directa'],
+                ['label' => 'Disponibilidad', 'value' => 'A confirmar con equipo comercial AD Capital'],
+            ], JSON_UNESCAPED_UNICODE),
+            'connectivity_queries_json' => json_encode([
+                ['id' => 'main', 'label' => 'Edificio de Capitales', 'category' => 'Inmueble', 'query' => 'Las Condes, Santiago, Chile'],
+            ], JSON_UNESCAPED_UNICODE),
+            'accent_color' => '#1E3A2F',
+            'canvas_color' => '#F5F4F0',
+        ],
+    ];
+}

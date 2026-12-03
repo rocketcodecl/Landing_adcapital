@@ -1,0 +1,8 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^config/ - [F,L]
+  RewriteRule ^storage/ - [F,L]
+  RewriteRule ^lib/ - [F,L]
+</IfModule>

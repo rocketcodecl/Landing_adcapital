@@ -1,0 +1,6 @@
+{
+  "name": "AD Capital — Burgos 80",
+  "description": "Landing page corporativa para arriendo de oficina habilitada de 228 m² en Calle Burgos 80, Piso 11, Oficina 1101, Las Condes, Santiago.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
