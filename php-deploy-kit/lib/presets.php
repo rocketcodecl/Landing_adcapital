@@ -2,9 +2,98 @@
 declare(strict_types=1);
 
 /**
- * AD Capital — Property Presets for the 4 Independent Subdomains
- * Only documented facts are pre-filled; unconfirmed items remain editable in /admin.
+ * AD Capital — Property Presets & Pre-bundled Media for Subdomain Auto-Installer
  */
+
+function ad_burgos80_zones(): array
+{
+    return [
+        [
+            'id' => 'recepcion',
+            'code' => 'Z-01',
+            'name' => 'Recepción',
+            'category' => 'Acceso Principal',
+            'description' => 'Hall de recepción principal frente a núcleo de ascensores, con mesón curvo de atención y distribución hacia ala poniente y ala oriente.',
+            'shapes' => [['kind' => 'rect', 'x' => 318, 'y' => 36, 'width' => 256, 'height' => 84]],
+            'labelPoint' => ['x' => 446, 'y' => 78],
+        ],
+        [
+            'id' => 'espera',
+            'code' => 'Z-02',
+            'name' => 'Sala de Espera',
+            'category' => 'Atención a Visitas',
+            'description' => 'Estar de espera contiguo a recepción con acceso reservado antes de ingresar a privados o directorio.',
+            'shapes' => [['kind' => 'rect', 'x' => 222, 'y' => 36, 'width' => 94, 'height' => 88]],
+            'labelPoint' => ['x' => 269, 'y' => 80],
+        ],
+        [
+            'id' => 'privado-01',
+            'code' => 'Z-03',
+            'name' => 'Privado 01',
+            'category' => 'Dirección y Gerencia',
+            'description' => 'Oficina privada principal en sector norponiente con módulo de apoyo adjunto e iluminación natural perimetral.',
+            'shapes' => [['kind' => 'rect', 'x' => 28, 'y' => 36, 'width' => 192, 'height' => 106]],
+            'labelPoint' => ['x' => 124, 'y' => 89],
+        ],
+        [
+            'id' => 'reunion-01',
+            'code' => 'Z-04',
+            'name' => 'Sala de Reuniones 01',
+            'category' => 'Directorio Poniente',
+            'description' => 'Sala de reuniones de gran formato en esquina surponiente con mesa para 10 personas y acceso directo desde hall.',
+            'shapes' => [['kind' => 'rect', 'x' => 28, 'y' => 146, 'width' => 158, 'height' => 154]],
+            'labelPoint' => ['x' => 107, 'y' => 223],
+        ],
+        [
+            'id' => 'privado-02',
+            'code' => 'Z-05',
+            'name' => 'Privado 02',
+            'category' => 'Oficina Ejecutiva',
+            'description' => 'Segunda oficina privada en ala surponiente equipada con puesto ejecutivo y estar de reuniones informales.',
+            'shapes' => [['kind' => 'rect', 'x' => 189, 'y' => 204, 'width' => 133, 'height' => 96]],
+            'labelPoint' => ['x' => 255, 'y' => 252],
+        ],
+        [
+            'id' => 'area-trabajo',
+            'code' => 'Z-06',
+            'name' => 'Área de Trabajo',
+            'category' => 'Planta Operativa',
+            'description' => 'Zona operativa abierta en ala oriente con estaciones de trabajo modulares y frente continuo hacia ventanal perimetral.',
+            'shapes' => [['kind' => 'polygon', 'points' => '714,36 962,36 962,300 846,300 846,180 714,180']],
+            'labelPoint' => ['x' => 838, 'y' => 108],
+        ],
+        [
+            'id' => 'reunion-02',
+            'code' => 'Z-07',
+            'name' => 'Sala de Reuniones 02',
+            'category' => 'Directorio Oriente',
+            'description' => 'Segunda sala de reuniones independiente integrada en el ala oriente, con mesa para 12 personas y cierre vidriado.',
+            'shapes' => [['kind' => 'rect', 'x' => 672, 'y' => 184, 'width' => 171, 'height' => 116]],
+            'labelPoint' => ['x' => 757, 'y' => 242],
+        ],
+        [
+            'id' => 'cafeteria',
+            'code' => 'Z-08',
+            'name' => 'Cafetería',
+            'category' => 'Apoyo y Bienestar',
+            'description' => 'Recinto de cafetería con mesón y lavaplatos integrado en el sector central-oriente junto al área operativa.',
+            'shapes' => [['kind' => 'rect', 'x' => 576, 'y' => 194, 'width' => 94, 'height' => 106]],
+            'labelPoint' => ['x' => 623, 'y' => 247],
+        ],
+        [
+            'id' => 'servicios',
+            'code' => 'Z-09',
+            'name' => 'Servicios Higiénicos',
+            'category' => 'Núcleo Sanitario',
+            'description' => 'Dos baterías de servicios higiénicos ubicadas a ambos costados del núcleo central de ascensores y circulaciones.',
+            'shapes' => [
+                ['kind' => 'rect', 'x' => 266, 'y' => 126, 'width' => 56, 'height' => 74],
+                ['kind' => 'rect', 'x' => 576, 'y' => 122, 'width' => 90, 'height' => 68],
+            ],
+            'labelPoint' => ['x' => 621, 'y' => 156],
+        ],
+    ];
+}
 
 function ad_property_presets(): array
 {
@@ -23,9 +112,14 @@ function ad_property_presets(): array
             'storage_units' => '1',
             'hero_headline' => 'Burgos 80',
             'hero_subheadline' => 'Oficina corporativa habilitada con terminaciones de primer nivel, 6 estacionamientos y 1 bodega en el eje Apoquindo.',
-            'hero_video_note' => 'Material audiovisual provisional · Reemplazable desde /admin',
+            'hero_video_note' => 'Material audiovisual provisional · Reemplazable desde el administrador',
+            'hero_video_mp4' => 'assets/media/burgos80-provisional.mp4',
+            'hero_video_webm' => 'assets/media/burgos80-provisional.webm',
+            'hero_poster' => 'assets/images/burgos80_workstations_1796333990415.jpg',
+            'presentation_image' => 'assets/images/burgos80_lounge_clean.jpg',
             'presentation_title' => 'Oficina corporativa habilitada con terminaciones de primer nivel en el eje Apoquindo.',
             'presentation_body' => 'Emplazada en el piso 11 de Calle Burgos 80, la Oficina 1101 ofrece una planta de 228 m² lista para operar, diseñada para firmas que requieren una distribución equilibrada entre áreas representativas de recepción, salas de directorio, privados ejecutivos y zona operativa abierta.',
+            'presentation_secondary_body' => 'Su habilitación interior contempla terminaciones de estándar corporativo, iluminación arquitectónica, divisiones vidriadas y recintos de apoyo completos, complementados por 6 estacionamientos y 1 bodega en un entorno de alta conectividad peatonal y vehicular.',
             'program_items_json' => json_encode([
                 'Recepción y sala de espera',
                 'Oficinas privadas',
@@ -34,6 +128,14 @@ function ad_property_presets(): array
                 'Servicios higiénicos',
                 'Cafetería',
             ], JSON_UNESCAPED_UNICODE),
+            'confirmed_specs_json' => json_encode([
+                ['label' => 'Dirección', 'value' => 'Calle Burgos 80, Las Condes, Santiago'],
+                ['label' => 'Ubicación en edificio', 'value' => 'Piso 11 · Oficina 1101'],
+                ['label' => 'Superficie útil', 'value' => '228 m²'],
+                ['label' => 'Estacionamientos', 'value' => '6 unidades'],
+                ['label' => 'Bodegas', 'value' => '1 unidad'],
+                ['label' => 'Estado de entrega', 'value' => 'Oficina habilitada · Terminaciones de primer nivel'],
+            ], JSON_UNESCAPED_UNICODE),
             'commercial_conditions_json' => json_encode([
                 ['label' => 'Canon de arriendo', 'value' => 'Disponible bajo consulta comercial directa'],
                 ['label' => 'Gastos comunes', 'value' => 'Antecedente por confirmar según liquidación vigente'],
@@ -41,10 +143,10 @@ function ad_property_presets(): array
                 ['label' => 'Mobiliario y condiciones específicas', 'value' => 'Validación presencial o vía ficha comercial'],
             ], JSON_UNESCAPED_UNICODE),
             'connectivity_queries_json' => json_encode([
-                ['id' => 'main', 'label' => 'Burgos 80 (Oficina 1101)', 'category' => 'Inmueble', 'query' => 'Burgos 80, Las Condes, Santiago, Chile'],
-                ['id' => 'axis', 'label' => 'Avenida Apoquindo', 'category' => 'Eje Vial', 'query' => 'Avenida Apoquindo con Burgos, Las Condes, Santiago, Chile'],
-                ['id' => 'metro1', 'label' => 'Metro Alcántara (L1)', 'category' => 'Metro', 'query' => 'Metro Alcántara, Las Condes, Santiago, Chile'],
-                ['id' => 'metro2', 'label' => 'Metro Escuela Militar (L1)', 'category' => 'Metro', 'query' => 'Metro Escuela Militar, Las Condes, Santiago, Chile'],
+                ['id' => 'burgos80', 'label' => 'Burgos 80 (Oficina 1101)', 'category' => 'Inmueble', 'query' => 'Burgos 80, Las Condes, Santiago, Chile', 'contextNote' => 'Emplazamiento del inmueble corporativo'],
+                ['id' => 'apoquindo', 'label' => 'Avenida Apoquindo', 'category' => 'Eje Vial Principal', 'query' => 'Avenida Apoquindo con Burgos, Las Condes, Santiago, Chile', 'contextNote' => 'Acceso inmediato al corredor financiero y comercial'],
+                ['id' => 'alcantara', 'label' => 'Metro Alcántara (L1)', 'category' => 'Transporte Subterráneo', 'query' => 'Metro Alcántara, Las Condes, Santiago, Chile', 'contextNote' => 'Estación Línea 1 hacia el poniente'],
+                ['id' => 'escuela-militar', 'label' => 'Metro Escuela Militar (L1)', 'category' => 'Transporte Subterráneo', 'query' => 'Metro Escuela Militar, Las Condes, Santiago, Chile', 'contextNote' => 'Nodo intermodal Línea 1 hacia el oriente'],
             ], JSON_UNESCAPED_UNICODE),
             'accent_color' => '#1E3A2F',
             'canvas_color' => '#F5F4F0',
@@ -64,15 +166,23 @@ function ad_property_presets(): array
             'hero_headline' => 'Torre Centenario',
             'hero_subheadline' => 'Espacio corporativo comercializado por AD Capital. Edite superficies, fotografías y planos desde /admin.',
             'hero_video_note' => 'Suba el video definitivo del inmueble desde /admin',
+            'hero_video_mp4' => '',
+            'hero_video_webm' => '',
+            'hero_poster' => '',
+            'presentation_image' => '',
             'presentation_title' => 'Edificio corporativo Torre Centenario — Presentación editable en /admin.',
             'presentation_body' => 'Complete aquí los antecedentes arquitectónicos confirmados de Torre Centenario una vez validada la ficha comercial.',
+            'presentation_secondary_body' => '',
             'program_items_json' => json_encode(['Programa interior por confirmar en /admin'], JSON_UNESCAPED_UNICODE),
+            'confirmed_specs_json' => json_encode([
+                ['label' => 'Dirección', 'value' => 'Confirmar en /admin'],
+            ], JSON_UNESCAPED_UNICODE),
             'commercial_conditions_json' => json_encode([
                 ['label' => 'Canon de arriendo', 'value' => 'Disponible bajo consulta comercial directa'],
                 ['label' => 'Disponibilidad', 'value' => 'A confirmar con equipo comercial AD Capital'],
             ], JSON_UNESCAPED_UNICODE),
             'connectivity_queries_json' => json_encode([
-                ['id' => 'main', 'label' => 'Torre Centenario', 'category' => 'Inmueble', 'query' => 'Torre Centenario, Santiago, Chile'],
+                ['id' => 'main', 'label' => 'Torre Centenario', 'category' => 'Inmueble', 'query' => 'Torre Centenario, Santiago, Chile', 'contextNote' => 'Emplazamiento del inmueble corporativo'],
             ], JSON_UNESCAPED_UNICODE),
             'accent_color' => '#1E3A2F',
             'canvas_color' => '#F5F4F0',
@@ -92,15 +202,23 @@ function ad_property_presets(): array
             'hero_headline' => 'Torre El Bosque',
             'hero_subheadline' => 'Espacio corporativo comercializado por AD Capital. Edite superficies, fotografías y planos desde /admin.',
             'hero_video_note' => 'Suba el video definitivo del inmueble desde /admin',
+            'hero_video_mp4' => '',
+            'hero_video_webm' => '',
+            'hero_poster' => '',
+            'presentation_image' => '',
             'presentation_title' => 'Edificio corporativo Torre El Bosque — Presentación editable en /admin.',
             'presentation_body' => 'Complete aquí los antecedentes arquitectónicos confirmados de Torre El Bosque una vez validada la ficha comercial.',
+            'presentation_secondary_body' => '',
             'program_items_json' => json_encode(['Programa interior por confirmar en /admin'], JSON_UNESCAPED_UNICODE),
+            'confirmed_specs_json' => json_encode([
+                ['label' => 'Dirección', 'value' => 'Confirmar en /admin'],
+            ], JSON_UNESCAPED_UNICODE),
             'commercial_conditions_json' => json_encode([
                 ['label' => 'Canon de arriendo', 'value' => 'Disponible bajo consulta comercial directa'],
                 ['label' => 'Disponibilidad', 'value' => 'A confirmar con equipo comercial AD Capital'],
             ], JSON_UNESCAPED_UNICODE),
             'connectivity_queries_json' => json_encode([
-                ['id' => 'main', 'label' => 'Torre El Bosque', 'category' => 'Inmueble', 'query' => 'Avenida El Bosque Norte, Las Condes, Santiago, Chile'],
+                ['id' => 'main', 'label' => 'Torre El Bosque', 'category' => 'Inmueble', 'query' => 'Avenida El Bosque Norte, Las Condes, Santiago, Chile', 'contextNote' => 'Emplazamiento del inmueble corporativo'],
             ], JSON_UNESCAPED_UNICODE),
             'accent_color' => '#1E3A2F',
             'canvas_color' => '#F5F4F0',
@@ -120,15 +238,23 @@ function ad_property_presets(): array
             'hero_headline' => 'Edificio de Capitales',
             'hero_subheadline' => 'Espacio corporativo comercializado por AD Capital. Edite superficies, fotografías y planos desde /admin.',
             'hero_video_note' => 'Suba el video definitivo del inmueble desde /admin',
+            'hero_video_mp4' => '',
+            'hero_video_webm' => '',
+            'hero_poster' => '',
+            'presentation_image' => '',
             'presentation_title' => 'Edificio de Capitales — Presentación editable en /admin.',
             'presentation_body' => 'Complete aquí los antecedentes arquitectónicos confirmados de Edificio de Capitales una vez validada la ficha comercial.',
+            'presentation_secondary_body' => '',
             'program_items_json' => json_encode(['Programa interior por confirmar en /admin'], JSON_UNESCAPED_UNICODE),
+            'confirmed_specs_json' => json_encode([
+                ['label' => 'Dirección', 'value' => 'Confirmar en /admin'],
+            ], JSON_UNESCAPED_UNICODE),
             'commercial_conditions_json' => json_encode([
                 ['label' => 'Canon de arriendo', 'value' => 'Disponible bajo consulta comercial directa'],
                 ['label' => 'Disponibilidad', 'value' => 'A confirmar con equipo comercial AD Capital'],
             ], JSON_UNESCAPED_UNICODE),
             'connectivity_queries_json' => json_encode([
-                ['id' => 'main', 'label' => 'Edificio de Capitales', 'category' => 'Inmueble', 'query' => 'Las Condes, Santiago, Chile'],
+                ['id' => 'main', 'label' => 'Edificio de Capitales', 'category' => 'Inmueble', 'query' => 'Las Condes, Santiago, Chile', 'contextNote' => 'Emplazamiento del inmueble corporativo'],
             ], JSON_UNESCAPED_UNICODE),
             'accent_color' => '#1E3A2F',
             'canvas_color' => '#F5F4F0',

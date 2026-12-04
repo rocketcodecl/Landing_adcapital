@@ -51,17 +51,59 @@ function ad_tracking_config(): array
             'meta_pixel_id' => '',
             'linkedin_partner_id' => '',
             'google_tag_id' => '',
+            'google_tag_ids' => [],
             'webhook_url' => '',
         ];
+        $base = $defaults;
         $path = ad_base_dir() . '/tracking.config.php';
         if (is_file($path)) {
             $loaded = require $path;
             if (is_array($loaded)) {
-                $tcfg = array_merge($defaults, $loaded);
-                return $tcfg;
+                $base = array_merge($defaults, $loaded);
             }
         }
-        $tcfg = $defaults;
+
+        $configGoogleTag = trim((string) ($base['google_tag_id'] ?? ''));
+        $googleTagIds = [];
+
+        try {
+            if (ad_is_installed()) {
+                $settings = ad_get_all_settings(false);
+                $metaPanel = trim((string) ($settings['meta_pixel_id'] ?? ''));
+                if ($metaPanel !== '') {
+                    $base['meta_pixel_id'] = $metaPanel;
+                }
+                $linkedinPanel = trim((string) ($settings['linkedin_partner_id'] ?? ''));
+                if ($linkedinPanel !== '') {
+                    $base['linkedin_partner_id'] = $linkedinPanel;
+                }
+
+                $gtmId = trim((string) ($settings['gtm_id'] ?? ''));
+                $ga4Id = trim((string) ($settings['ga4_id'] ?? ''));
+                $gadsId = trim((string) ($settings['gads_id'] ?? ''));
+
+                if ($gtmId !== '') {
+                    $googleTagIds = [$gtmId];
+                } else {
+                    if ($ga4Id !== '') {
+                        $googleTagIds[] = $ga4Id;
+                    }
+                    if ($gadsId !== '') {
+                        $googleTagIds[] = $gadsId;
+                    }
+                }
+            }
+        } catch (Throwable $ex) {
+            // Si la base de datos no responde, conservar valores de tracking.config.php
+        }
+
+        if (empty($googleTagIds) && $configGoogleTag !== '') {
+            $googleTagIds = [$configGoogleTag];
+        }
+
+        $base['google_tag_ids'] = array_values(array_unique($googleTagIds));
+        $base['google_tag_id'] = $base['google_tag_ids'][0] ?? $configGoogleTag;
+        $tcfg = $base;
     }
     return $tcfg;
 }

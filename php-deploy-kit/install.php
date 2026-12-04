@@ -212,8 +212,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmtUser = $pdo->prepare('INSERT INTO users (email, password_hash, created_at) VALUES (:e, :h, :ts)');
             $stmtUser->execute([':e' => $adminEmail, ':h' => $hash, ':ts' => gmdate('Y-m-d H:i:s')]);
 
-            // Seed site_settings from preset + optional installer inputs
-            $initialSettings = $preset + [
+            // Seed site_settings from preset + optional installer inputs (preserving preset media URLs)
+            $initialSettings = [
                 'google_maps_api_key' => trim((string) ($_POST['gmaps_key'] ?? '')),
                 'commercial_email' => $adminEmail,
                 'commercial_phone' => '',
@@ -227,6 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'hero_video_mp4' => '',
                 'hero_video_webm' => '',
                 'hero_poster' => '',
+                'presentation_image' => '',
                 'gtm_id' => '',
                 'ga4_id' => '',
                 'gads_id' => '',
@@ -240,6 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'crm_field_map_json' => '{}',
                 'draft_overrides_json' => '',
             ];
+            $initialSettings = array_merge($initialSettings, $preset);
 
             $upsertSql = $driver === 'sqlite'
                 ? 'INSERT INTO site_settings (setting_key, setting_value) VALUES (:k, :v) ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value'
@@ -247,6 +249,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmtSet = $pdo->prepare($upsertSql);
             foreach ($initialSettings as $k => $v) {
                 $stmtSet->execute([':k' => $k, ':v' => (string) $v]);
+            }
+
+            // Auto-seed pre-bundled preview gallery & interactive floor plan for Burgos 80
+            if ($presetKey === 'burgos80') {
+                $existingGallery = (int) $pdo->query('SELECT COUNT(*) FROM gallery_items')->fetchColumn();
+                if ($existingGallery === 0) {
+                    $seedGallery = [
+                        [
+                            'Estaciones de trabajo y privados',
+                            'Área operativa · Piso 11',
+                            'Planta de trabajo con luz natural perimetral, cielo acústico e integración directa hacia oficinas privadas vidriadas.',
+                            'assets/images/burgos80_workstations_1796333990415.jpg',
+                            0,
+                            1,
+                        ],
+                        [
+                            'Salas de reuniones',
+                            'Dos recintos independientes',
+                            'Dos salas de reuniones habilitadas con tratamiento acústico, cierre vidriado y conectividad para sesiones de directorio.',
+                            'assets/images/burgos80_meeting_room_1796333990351.jpg',
+                            0,
+                            2,
+                        ],
+                        [
+                            'Cafetería y servicios',
+                            'Área de apoyo interno',
+                            'Recinto de cafetería equipado para el equipo interno junto a batería de servicios higiénicos integrados en planta.',
+                            'assets/images/burgos80_cafeteria_1796333990667.jpg',
+                            0,
+                            3,
+                        ],
+                    ];
+                    $gStmt = $pdo->prepare('INSERT INTO gallery_items (title, program, description, image_url, is_primary, sort_order) VALUES (?, ?, ?, ?, ?, ?)');
+                    foreach ($seedGallery as $gItem) {
+                        $gStmt->execute($gItem);
+                    }
+                }
+
+                $existingPlans = (int) $pdo->query('SELECT COUNT(*) FROM floor_plans')->fetchColumn();
+                if ($existingPlans === 0) {
+                    $pStmt = $pdo->prepare('INSERT INTO floor_plans (title, file_url, file_type, zones_json, sort_order) VALUES (?, ?, ?, ?, ?)');
+                    $pStmt->execute([
+                        'Planta arquitectónica original — Oficina 1101',
+                        'assets/plans/oficina_1101_4K_66f195eb.png',
+                        'image',
+                        json_encode(ad_burgos80_zones(), JSON_UNESCAPED_UNICODE),
+                        1,
+                    ]);
+                }
             }
 
             // Lock installer
