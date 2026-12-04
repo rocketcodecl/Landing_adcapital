@@ -45,15 +45,56 @@ if ($primaryPlan && !empty($primaryPlan['zones_json'])) {
     }
 }
 
+$st = static function (string $key, string $default = '') use ($s): string {
+    $val = trim((string) ($s[$key] ?? ''));
+    return $val !== '' ? $val : $default;
+};
+
 $unitNumberDisplay = str_ireplace('Piso 11 · ', '', (string) ($s['unit_label'] ?? 'Oficina 1101'));
-$surfacePad = str_pad((string) ($s['surface_sqm'] ?? '228'), 2, '0', STR_PAD_LEFT);
-$floorPad = str_pad((string) ($s['floor_number'] ?? '11'), 2, '0', STR_PAD_LEFT);
-$parkingPad = is_numeric((string) ($s['parking_spaces'] ?? ''))
-    ? str_pad((string) $s['parking_spaces'], 2, '0', STR_PAD_LEFT)
-    : (string) ($s['parking_spaces'] ?? '06');
-$storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
-    ? str_pad((string) $s['storage_units'], 2, '0', STR_PAD_LEFT)
-    : (string) ($s['storage_units'] ?? '01');
+$propNameSafe = preg_replace('/[^A-Za-z0-9_-]/', '', str_replace(' ', '', (string) ($s['property_name'] ?? 'Burgos80'))) ?: 'Inmueble';
+$unitNameSafe = preg_replace('/[^A-Za-z0-9_-]/', '', str_replace(' ', '', $unitNumberDisplay ?: 'Oficina1101')) ?: 'Unidad';
+
+$surfaceRaw = (string) ($s['surface_sqm'] ?? '228');
+$floorRaw = (string) ($s['floor_number'] ?? '11');
+$parkingRaw = (string) ($s['parking_spaces'] ?? '6');
+$storageRaw = (string) ($s['storage_units'] ?? '1');
+
+$surfacePad = is_numeric($surfaceRaw) ? str_pad($surfaceRaw, 2, '0', STR_PAD_LEFT) : $surfaceRaw;
+$floorPad = is_numeric($floorRaw) ? str_pad($floorRaw, 2, '0', STR_PAD_LEFT) : $floorRaw;
+$parkingPad = is_numeric($parkingRaw) ? str_pad($parkingRaw, 2, '0', STR_PAD_LEFT) : $parkingRaw;
+$storagePad = is_numeric($storageRaw) ? str_pad($storageRaw, 2, '0', STR_PAD_LEFT) : $storageRaw;
+
+$bpAspectW = 4096;
+$bpAspectH = 1384;
+$bpViewBoxH = 338;
+if ($primaryPlan && ($primaryPlan['file_type'] ?? 'image') !== 'pdf' && !empty($primaryPlan['file_url'])) {
+    $bpLocal = __DIR__ . '/' . ltrim((string) $primaryPlan['file_url'], '/');
+    if (is_file($bpLocal)) {
+        $dim = @getimagesize($bpLocal);
+        if (is_array($dim) && !empty($dim[0]) && !empty($dim[1])) {
+            $bpAspectW = (int) $dim[0];
+            $bpAspectH = (int) $dim[1];
+            $bpViewBoxH = max(120, (int) round(1000 * ($bpAspectH / $bpAspectW)));
+        }
+    }
+}
+
+$defaultBrokerCards = [
+    [
+        'title' => 'Documentación técnica disponible',
+        'description' => 'Ficha de superficie (' . ($s['surface_sqm'] ?? '228') . ' m²), detalle de programa interior habilitado, dotación de ' . ($s['parking_spaces'] ?? '6') . ' estacionamientos y ' . ($s['storage_units'] ?? '1') . ' bodega.',
+    ],
+    [
+        'title' => 'Coordinación de visitas guiadas',
+        'description' => 'Agendamiento directo para corredores con clientes finales, gerencias generales, finanzas o equipos de facilities.',
+    ],
+    [
+        'title' => 'Condiciones comerciales y de intermediación',
+        'description' => 'Los términos económicos, disponibilidad vigente y coordinación entre partes se entregan exclusivamente de forma directa por ' . ($s['brand_name'] ?? 'AD Capital') . '.',
+    ],
+];
+$decodedBrokerCards = json_decode((string) ($s['broker_cards_json'] ?? ''), true);
+$brokerCards = (is_array($decodedBrokerCards) && count($decodedBrokerCards) > 0) ? $decodedBrokerCards : $defaultBrokerCards;
 ?>
 <!doctype html>
 <html lang="es">
@@ -212,7 +253,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
 
           <div class="flex flex-col items-start justify-end border-t border-[#F5F4F0]/20 pt-6 lg:col-span-4 lg:items-end lg:border-t-0 lg:pt-0 lg:text-right">
             <span class="text-xs tracking-wide text-[#F5F4F0]/75">
-              Superficie habilitada
+              <?= e($st('hero_surface_kicker', 'Superficie habilitada')) ?>
             </span>
             <p class="mt-1 font-display text-5xl font-medium tracking-tight text-[#F5F4F0] tabular-nums sm:text-6xl">
               <?= e($s['surface_sqm'] ?? '228') ?> m²
@@ -246,13 +287,13 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
               href="#planos"
               class="inline-flex min-h-[44px] items-center text-xs font-medium text-[#F5F4F0]/85 transition-colors hover:text-[#F5F4F0] hover:underline hover:underline-offset-4"
             >
-              Revisar planta Piso <?= e($s['floor_number'] ?? '11') ?>
+              <?= e($st('hero_plan_link_label', 'Revisar planta Piso ' . ($s['floor_number'] ?? '11'))) ?>
             </a>
             <a
               href="#contacto"
               class="inline-flex min-h-[44px] items-center gap-2 bg-[#F5F4F0] px-5 py-2.5 text-xs font-medium text-[#111210] transition-colors duration-150 hover:bg-[#ECEAE3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5F4F0]"
             >
-              <span>Solicitar antecedentes y visita</span>
+              <span><?= e($st('hero_cta_label', 'Solicitar antecedentes y visita')) ?></span>
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg>
             </a>
           </div>
@@ -273,7 +314,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             01. Presentación del Inmueble
           </span>
           <span class="text-xs text-[#565651]">
-            Las Condes · Eje Apoquindo
+            <?= e($st('section_01_badge', 'Las Condes · Eje Apoquindo')) ?>
           </span>
         </div>
 
@@ -297,7 +338,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
 
             <div class="mt-8 border-t border-[#111210]/12 pt-6">
               <p class="text-sm font-medium tracking-wide text-[#565651]">
-                Programa interior confirmado
+                <?= e($st('presentation_program_title', 'Programa interior confirmado')) ?>
               </p>
               <div class="mt-4 grid grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-2">
                 <?php foreach ($programItems as $idx => $item): ?>
@@ -324,7 +365,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
                 <?php endif; ?>
               </div>
               <figcaption class="mt-3 flex items-center justify-between text-xs text-[#565651]">
-                <span>Fig. 01 — Recepción y acceso principal, <?= e($unitNumberDisplay ?: 'Oficina 1101') ?></span>
+                <span><?= e($st('presentation_image_caption', 'Fig. 01 — Recepción y acceso principal, ' . ($unitNumberDisplay ?: 'Oficina 1101'))) ?></span>
                 <span class="font-mono">Piso <?= e($s['floor_number'] ?? '11') ?></span>
               </figcaption>
             </figure>
@@ -346,7 +387,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             02. Superficies y Antecedentes Técnicos
           </span>
           <span class="text-xs text-[#565651]">
-            Ficha técnica documentada
+            <?= e($st('section_02_badge', 'Ficha técnica documentada')) ?>
           </span>
         </div>
 
@@ -360,7 +401,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
               <span class="font-mono text-sm text-[#8A6D46]">m²</span>
             </div>
             <p class="mt-2.5 text-[15px] font-medium text-[#111210]">Superficie útil</p>
-            <p class="mt-0.5 text-sm text-[#565651]">Planta continua habilitada</p>
+            <p class="mt-0.5 text-sm text-[#565651]"><?= e($st('spec_surface_detail', 'Planta continua habilitada')) ?></p>
           </div>
 
           <div class="py-3 md:border-l md:border-[#111210]/12 md:pl-8 border-l border-[#111210]/12 pl-6">
@@ -371,7 +412,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
               <span class="font-mono text-sm text-[#8A6D46]">Piso</span>
             </div>
             <p class="mt-2.5 text-[15px] font-medium text-[#111210]"><?= e($unitNumberDisplay ?: 'Oficina 1101') ?></p>
-            <p class="mt-0.5 text-sm text-[#565651]">Altura corporativa con luz natural</p>
+            <p class="mt-0.5 text-sm text-[#565651]"><?= e($st('spec_floor_detail', 'Altura corporativa con luz natural')) ?></p>
           </div>
 
           <div class="py-3 md:border-l md:border-[#111210]/12 md:pl-8 pr-6">
@@ -382,7 +423,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
               <span class="font-mono text-sm text-[#8A6D46]">Unidades</span>
             </div>
             <p class="mt-2.5 text-[15px] font-medium text-[#111210]">Estacionamientos</p>
-            <p class="mt-0.5 text-sm text-[#565651]">Dotación asignada al inmueble</p>
+            <p class="mt-0.5 text-sm text-[#565651]"><?= e($st('spec_parking_detail', 'Dotación asignada al inmueble')) ?></p>
           </div>
 
           <div class="py-3 md:border-l md:border-[#111210]/12 md:pl-8 border-l border-[#111210]/12 pl-6">
@@ -393,7 +434,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
               <span class="font-mono text-sm text-[#8A6D46]">Unidad</span>
             </div>
             <p class="mt-2.5 text-[15px] font-medium text-[#111210]">Bodega</p>
-            <p class="mt-0.5 text-sm text-[#565651]">Almacenamiento complementario</p>
+            <p class="mt-0.5 text-sm text-[#565651]"><?= e($st('spec_storage_detail', 'Almacenamiento complementario')) ?></p>
           </div>
         </div>
 
@@ -401,10 +442,10 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
         <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
           <div class="lg:col-span-6">
             <h3 class="font-display text-xl font-medium text-[#111210]">
-              Antecedentes confirmados del inmueble
+              <?= e($st('specs_left_title', 'Antecedentes confirmados del inmueble')) ?>
             </h3>
             <p class="mt-2 text-[15px] text-[#565651]">
-              Especificaciones verificadas según ficha inmobiliaria original de <?= e($s['property_name'] ?? 'Burgos 80') ?>.
+              <?= e($st('specs_left_subtitle', 'Especificaciones verificadas según ficha inmobiliaria original de ' . ($s['property_name'] ?? 'Burgos 80') . '.')) ?>
             </p>
             <dl class="mt-5 divide-y divide-[#111210]/10 border-y border-[#111210]/12">
               <?php foreach ($confirmedSpecs as $spec): ?>
@@ -422,10 +463,10 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
 
           <div class="lg:col-span-6">
             <h3 class="font-display text-xl font-medium text-[#111210]">
-              Condiciones comerciales y disponibilidad
+              <?= e($st('specs_right_title', 'Condiciones comerciales y disponibilidad')) ?>
             </h3>
             <p class="mt-2 text-[15px] text-[#565651]">
-              Los valores económicos y plazos contractuales se informan directamente en proceso de evaluación comercial, sin estimaciones publicadas.
+              <?= e($st('specs_right_subtitle', 'Los valores económicos y plazos contractuales se informan directamente en proceso de evaluación comercial, sin estimaciones publicadas.')) ?>
             </p>
             <dl class="mt-5 divide-y divide-[#111210]/10 border-y border-[#111210]/12">
               <?php foreach ($commercialConditions as $cond): ?>
@@ -441,13 +482,13 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             </dl>
             <div class="mt-6 flex flex-wrap items-center justify-between gap-4 bg-[#F5F4F0] p-5">
               <p class="max-w-sm text-sm leading-relaxed text-[#565651]">
-                ¿Evalúa este activo para un cliente corporativo o requerimiento directo? Solicite condiciones vigentes y respaldo técnico.
+                <?= e($st('specs_cta_text', '¿Evalúa este activo para un cliente corporativo o requerimiento directo? Solicite condiciones vigentes y respaldo técnico.')) ?>
               </p>
               <a
                 href="#contacto"
                 class="inline-flex min-h-[44px] items-center justify-center bg-[#1E3A2F] px-5 py-2.5 text-sm font-medium text-[#F5F4F0] transition-colors duration-150 hover:bg-[#142820] whitespace-nowrap shrink-0"
               >
-                Consultar condiciones
+                <?= e($st('specs_cta_button', 'Consultar condiciones')) ?>
               </a>
             </div>
           </div>
@@ -481,19 +522,19 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             03. Espacios Interiores
           </span>
           <span class="text-xs text-[#565651]">
-            Fotografía de recinto · Vista ampliable
+            <?= e($st('section_03_badge', 'Fotografía de recinto · Vista ampliable')) ?>
           </span>
         </div>
 
         <div class="mb-8 grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
           <div class="lg:col-span-7">
             <h2 class="font-display text-3xl font-medium tracking-tight text-[#111210] sm:text-4xl [text-wrap:balance]">
-              Recintos habilitados con secuencia espacial funcional.
+              <?= e($st('gallery_title', 'Recintos habilitados con secuencia espacial funcional.')) ?>
             </h2>
           </div>
           <div class="lg:col-span-5 lg:text-right">
             <p class="text-[15px] leading-relaxed text-[#565651]">
-              Seleccione cualquier fotografía para inspeccionarla a pantalla completa. Las imágenes se administran dinámicamente desde el módulo privado.
+              <?= e($st('gallery_subtitle', 'Seleccione cualquier fotografía para inspeccionarla a pantalla completa. Las imágenes se administran dinámicamente desde el módulo privado.')) ?>
             </p>
           </div>
         </div>
@@ -617,7 +658,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             04. Planos y Distribución
           </span>
           <span class="text-xs text-[#565651]">
-            Plano original · <?= e($s['unit_label'] ?? 'Piso 11 · Oficina 1101') ?> · <?= e($s['surface_sqm'] ?? '228') ?> m²
+            <?= e($st('floorplan_badge', 'Plano original · ' . ($s['unit_label'] ?? 'Piso 11 · Oficina 1101') . ' · ' . ($s['surface_sqm'] ?? '228') . ' m²')) ?>
           </span>
         </div>
 
@@ -627,7 +668,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
               <?= e($primaryPlan['title'] ?: 'Planta arquitectónica original — Oficina 1101') ?>
             </h2>
             <p class="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#565651] sm:text-base">
-              Explore cada recinto directamente sobre el plano original de <?= e($s['property_name'] ?? 'Burgos 80') ?>. Haga clic sobre cualquier área o código del listado para inspeccionar su programa.
+              <?= e($st('floorplan_intro', 'Explore cada recinto directamente sobre el plano original de ' . ($s['property_name'] ?? 'Burgos 80') . '. Haga clic sobre cualquier área o código del listado para inspeccionar su programa.')) ?>
             </p>
           </div>
 
@@ -644,7 +685,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             <?php endif; ?>
             <a
               href="<?= e($primaryPlan['file_url']) ?>"
-              download="Plano_Original_Burgos80_Oficina1101.png"
+              download="Plano_Original_<?= e($propNameSafe) ?>_<?= e($unitNameSafe) ?>.png"
               class="inline-flex min-h-[44px] items-center gap-2 border border-[#111210]/25 bg-[#F5F4F0] px-4 py-2 text-xs font-medium text-[#111210] transition-colors hover:border-[#111210] whitespace-nowrap shrink-0"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
@@ -667,7 +708,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             <iframe src="<?= e($primaryPlan['file_url']) ?>" class="h-[540px] w-full border-0" title="<?= e($primaryPlan['title']) ?>"></iframe>
           <?php else: ?>
             <div class="relative w-full overflow-hidden bg-[#FFFFFF]">
-              <div class="relative aspect-[4096/1384] w-full">
+              <div class="relative w-full" style="aspect-ratio: <?= $bpAspectW ?> / <?= $bpAspectH ?>;">
                 <img
                   src="<?= e($primaryPlan['file_url']) ?>"
                   alt="Plano arquitectónico original de <?= e($s['property_name'] ?? 'Burgos 80') ?> — <?= e($s['unit_label'] ?? 'Piso 11, Oficina 1101') ?>"
@@ -676,7 +717,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
                 <?php if (!empty($primaryZones)): ?>
                 <svg
                   id="blueprintSvgInline"
-                  viewBox="0 0 1000 338"
+                  viewBox="0 0 1000 <?= $bpViewBoxH ?>"
                   class="absolute inset-0 h-full w-full select-none"
                   role="group"
                   aria-label="Zonas interactivas sobre el plano original de <?= e($unitNumberDisplay ?: 'Oficina 1101') ?>"
@@ -687,7 +728,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
           <?php endif; ?>
           <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#111210]/10 pt-3 text-xs text-[#565651]">
             <span>
-              Plano original <?= e($unitNumberDisplay ?: 'Oficina 1101') ?> · Haga clic en cualquier recinto o código (Z-01 a Z-09)
+              Plano original <?= e($unitNumberDisplay ?: 'Oficina 1101') ?> · Haga clic en cualquier recinto o código<?= !empty($primaryZones) ? ' (' . e((string) ($primaryZones[0]['code'] ?? 'Z-01')) . ' a ' . e((string) ($primaryZones[count($primaryZones) - 1]['code'] ?? 'Z-09')) . ')' : '' ?>
             </span>
             <span class="font-mono tabular-nums">
               Superficie útil total: <?= e($s['surface_sqm'] ?? '228') ?> m²
@@ -777,7 +818,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
         </div>
         <div class="my-4 flex flex-1 items-center justify-center bg-[#FFFFFF] p-4 sm:p-8">
           <div class="relative w-full max-w-[1320px] overflow-hidden bg-[#FFFFFF]">
-            <div class="relative aspect-[4096/1384] w-full">
+            <div class="relative w-full" style="aspect-ratio: <?= $bpAspectW ?> / <?= $bpAspectH ?>;">
               <img
                 src="<?= e($primaryPlan['file_url']) ?>"
                 alt="Plano arquitectónico original ampliado"
@@ -786,7 +827,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
               <?php if (!empty($primaryZones)): ?>
               <svg
                 id="blueprintSvgModal"
-                viewBox="0 0 1000 338"
+                viewBox="0 0 1000 <?= $bpViewBoxH ?>"
                 class="absolute inset-0 h-full w-full select-none"
                 role="group"
                 aria-label="Zonas interactivas sobre el plano ampliado"
@@ -802,7 +843,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
           <div class="flex items-center gap-3">
             <a
               href="<?= e($primaryPlan['file_url']) ?>"
-              download="Plano_Original_Burgos80_Oficina1101.png"
+              download="Plano_Original_<?= e($propNameSafe) ?>_<?= e($unitNameSafe) ?>.png"
               class="inline-flex min-h-[44px] items-center gap-2 border border-[#F5F4F0]/30 px-4 py-2 text-xs font-medium text-[#F5F4F0]"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
@@ -835,7 +876,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             05. Ubicación y Conectividad
           </span>
           <span class="text-xs text-[#565651]">
-            Calle Burgos 80, Las Condes
+            <?= e($st('section_05_badge', 'Calle Burgos 80, Las Condes')) ?>
           </span>
         </div>
 
@@ -861,7 +902,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
 
               <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#565651]">
                 <span id="mapSelectedSummary">
-                  Entorno corporativo · Las Condes, Santiago
+                  Entorno corporativo · <?= e($s['address'] ?? 'Las Condes, Santiago') ?>
                 </span>
                 <a
                   id="mapExternalLink"
@@ -882,10 +923,10 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
           <div class="flex flex-col justify-between lg:col-span-5">
             <div>
               <h2 class="font-display text-3xl font-medium tracking-tight text-[#111210] sm:text-4xl [text-wrap:balance]">
-                Conectividad directa en el corredor Apoquindo.
+                <?= e($st('location_title', 'Conectividad directa en el corredor Apoquindo.')) ?>
               </h2>
               <p class="mt-4 text-[17px] leading-relaxed text-[#565651]">
-                Ubicado en Calle Burgos 80, comuna de Las Condes, con acceso inmediato a Avenida Apoquindo y conectividad mediante Línea 1 de Metro a través de las estaciones Alcántara y Escuela Militar.
+                <?= nl2br(e($st('location_body', 'Ubicado en Calle Burgos 80, comuna de Las Condes, con acceso inmediato a Avenida Apoquindo y conectividad mediante Línea 1 de Metro a través de las estaciones Alcántara y Escuela Militar.'))) ?>
               </p>
 
               <div id="connectivityList" class="mt-6 divide-y divide-[#111210]/10 border-y border-[#111210]/12">
@@ -915,7 +956,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             </div>
 
             <p class="mt-5 text-sm text-[#565651]">
-              Seleccione cualquier punto de conectividad para centrar el mapa de Google y consultar su dirección verificada.
+              <?= e($st('location_hint', 'Seleccione cualquier punto de conectividad para centrar el mapa de Google y consultar su dirección verificada.')) ?>
             </p>
           </div>
         </div>
@@ -932,7 +973,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             06. Información para Brokers y Contacto Comercial
           </span>
           <span class="text-xs text-[#565651]">
-            Atención directa · <?= e($s['brand_name'] ?? 'AD Capital') ?>
+            <?= e($st('section_06_badge', 'Atención directa · ' . ($s['brand_name'] ?? 'AD Capital'))) ?>
           </span>
         </div>
 
@@ -941,42 +982,32 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
           <div class="flex flex-col justify-between lg:col-span-5">
             <div>
               <h2 class="font-display text-3xl font-medium tracking-tight text-[#111210] sm:text-4xl [text-wrap:balance]">
-                Antecedentes técnicos y coordinación para brokers y empresas.
+                <?= e($st('broker_title', 'Antecedentes técnicos y coordinación para brokers y empresas.')) ?>
               </h2>
 
               <p class="mt-4 text-[17px] leading-relaxed text-[#565651]">
-                Esta ficha digital reúne los antecedentes verificados de
-                <strong class="font-medium text-[#111210]">
-                  <?= e($s['property_name'] ?? 'Burgos 80') ?>, Piso <?= e($s['floor_number'] ?? '11') ?>, <?= e($unitNumberDisplay ?: 'Oficina 1101') ?> (<?= e($s['surface_sqm'] ?? '228') ?> m²)
-                </strong>
-                para facilitar su evaluación preliminar y presentación ante comités ejecutivos o mandantes.
+                <?php if (trim((string) ($s['broker_body'] ?? '')) !== ''): ?>
+                  <?= nl2br(e((string) $s['broker_body'])) ?>
+                <?php else: ?>
+                  Esta ficha digital reúne los antecedentes verificados de
+                  <strong class="font-medium text-[#111210]">
+                    <?= e($s['property_name'] ?? 'Burgos 80') ?>, Piso <?= e($s['floor_number'] ?? '11') ?>, <?= e($unitNumberDisplay ?: 'Oficina 1101') ?> (<?= e($s['surface_sqm'] ?? '228') ?> m²)
+                  </strong>
+                  para facilitar su evaluación preliminar y presentación ante comités ejecutivos o mandantes.
+                <?php endif; ?>
               </p>
 
               <div class="mt-6 divide-y divide-[#111210]/10 border-y border-[#111210]/12">
+                <?php foreach ($brokerCards as $card): ?>
                 <div class="py-3.5">
                   <p class="text-[15px] font-medium text-[#111210]">
-                    Documentación técnica disponible
+                    <?= e((string) ($card['title'] ?? '')) ?>
                   </p>
                   <p class="mt-1 text-sm leading-relaxed text-[#565651]">
-                    Ficha de superficie (<?= e($s['surface_sqm'] ?? '228') ?> m²), detalle de programa interior habilitado, dotación de <?= e($s['parking_spaces'] ?? '6') ?> estacionamientos y <?= e($s['storage_units'] ?? '1') ?> bodega.
+                    <?= e((string) ($card['description'] ?? '')) ?>
                   </p>
                 </div>
-                <div class="py-3.5">
-                  <p class="text-[15px] font-medium text-[#111210]">
-                    Coordinación de visitas guiadas
-                  </p>
-                  <p class="mt-1 text-sm leading-relaxed text-[#565651]">
-                    Agendamiento directo para corredores con clientes finales, gerencias generales, finanzas o equipos de facilities.
-                  </p>
-                </div>
-                <div class="py-3.5">
-                  <p class="text-[15px] font-medium text-[#111210]">
-                    Condiciones comerciales y de intermediación
-                  </p>
-                  <p class="mt-1 text-sm leading-relaxed text-[#565651]">
-                    Los términos económicos, disponibilidad vigente y coordinación entre partes se entregan exclusivamente de forma directa por AD Capital.
-                  </p>
-                </div>
+                <?php endforeach; ?>
               </div>
 
               <div class="mt-8 flex flex-wrap gap-3">
@@ -986,14 +1017,14 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
                   class="quick-reason-btn inline-flex min-h-[44px] items-center gap-2 border border-[#111210]/25 bg-[#F5F4F0] px-4 py-2 text-xs font-medium text-[#111210] transition-colors hover:border-[#111210]"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
-                  <span>Solicitar condiciones</span>
+                  <span><?= e($st('broker_cta_1_label', 'Solicitar condiciones')) ?></span>
                 </button>
                 <button
                   type="button"
                   data-quick-reason="Coordinar visita"
                   class="quick-reason-btn inline-flex min-h-[44px] items-center border border-[#111210]/25 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#111210] transition-colors hover:border-[#111210]"
                 >
-                  Agendar visita al Piso <?= e($s['floor_number'] ?? '11') ?>
+                  <?= e($st('broker_cta_2_label', 'Agendar visita al Piso ' . ($s['floor_number'] ?? '11'))) ?>
                 </button>
               </div>
             </div>
@@ -1069,10 +1100,10 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
               <form id="leadForm" class="space-y-6">
                 <div>
                   <h3 class="font-display text-2xl font-medium text-[#111210]">
-                    Solicitud de información comercial
+                    <?= e($st('form_title', 'Solicitud de información comercial')) ?>
                   </h3>
                   <p class="mt-1 text-xs text-[#565651]">
-                    Complete los datos para recibir ficha comercial o coordinar visita a <?= e($unitNumberDisplay ?: 'Oficina 1101') ?>.
+                    <?= e($st('form_subtitle', 'Complete los datos para recibir ficha comercial o coordinar visita a ' . ($unitNumberDisplay ?: 'Oficina 1101') . '.')) ?>
                   </p>
                 </div>
 
@@ -1309,7 +1340,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
                     class="mt-1 h-4 w-4 accent-[#1E3A2F]"
                   />
                   <label for="consent" class="text-sm leading-relaxed text-[#565651]">
-                    Autorizo el tratamiento de mis datos de contacto por parte de <?= e($s['brand_name'] ?? 'AD Capital') ?> exclusivamente para gestionar esta consulta comercial sobre <?= e($s['property_name'] ?? 'Burgos 80') ?>.
+                    <?= e($st('form_consent_text', 'Autorizo el tratamiento de mis datos de contacto por parte de ' . ($s['brand_name'] ?? 'AD Capital') . ' exclusivamente para gestionar esta consulta comercial sobre ' . ($s['property_name'] ?? 'Burgos 80') . '.')) ?>
                   </label>
                 </div>
 
@@ -1345,7 +1376,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             <?= e(strtoupper($s['brand_name'] ?? 'AD CAPITAL')) ?>
           </p>
           <p class="mt-3 max-w-sm text-[15px] leading-relaxed text-[#F5F4F0]/80">
-            Comercialización de activos de oficinas corporativas en Santiago de Chile.
+            <?= e($st('footer_description', 'Comercialización de activos de oficinas corporativas en Santiago de Chile.')) ?>
           </p>
         </div>
 
@@ -1379,7 +1410,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
             id="privacyOpenBtn"
             class="underline underline-offset-4 hover:text-[#F5F4F0]"
           >
-            Privacidad y tratamiento de datos
+            <?= e($st('privacy_modal_title', 'Privacidad y tratamiento de datos')) ?>
           </button>
         </div>
       </div>
@@ -1396,7 +1427,7 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
       <div class="w-full max-w-lg border border-[#111210]/20 bg-[#F5F4F0] p-6 text-[#111210] sm:p-8">
         <div class="flex items-start justify-between gap-4 border-b border-[#111210]/12 pb-4">
           <h3 class="font-display text-xl font-medium">
-            Privacidad y tratamiento de datos
+            <?= e($st('privacy_modal_title', 'Privacidad y tratamiento de datos')) ?>
           </h3>
           <button
             type="button"
@@ -1409,10 +1440,10 @@ $storagePad = is_numeric((string) ($s['storage_units'] ?? ''))
         </div>
         <div class="mt-4 space-y-3 text-sm leading-relaxed text-[#565651]">
           <p>
-            Los antecedentes proporcionados a través del formulario comercial de <?= e($s['property_name'] ?? 'Burgos 80') ?> son utilizados exclusivamente por <?= e($s['brand_name'] ?? 'AD Capital') ?> para atender consultas de arriendo corporativo, entregar fichas técnicas y coordinar visitas.
+            <?= nl2br(e($st('privacy_modal_p1', 'Los antecedentes proporcionados a través del formulario comercial de ' . ($s['property_name'] ?? 'Burgos 80') . ' son utilizados exclusivamente por ' . ($s['brand_name'] ?? 'AD Capital') . ' para atender consultas de arriendo corporativo, entregar fichas técnicas y coordinar visitas.'))) ?>
           </p>
           <p>
-            En la implementación productiva definitiva, los scripts de medición y consentimiento se activarán conforme a las preferencias de privacidad configuradas en el administrador del sitio.
+            <?= nl2br(e($st('privacy_modal_p2', 'En la implementación productiva definitiva, los scripts de medición y consentimiento se activarán conforme a las preferencias de privacidad configuradas en el administrador del sitio.'))) ?>
           </p>
         </div>
         <div class="mt-6 flex justify-end">
@@ -1999,7 +2030,7 @@ leadFormEl?.addEventListener('submit', async (ev) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'Ficha_Tecnica_Burgos80_Oficina1101.html';
+    link.download = 'Ficha_Tecnica_<?= e($propNameSafe) ?>_<?= e($unitNameSafe) ?>.html';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -2168,11 +2199,11 @@ leadFormEl?.addEventListener('submit', async (ev) => {
       };
     }));
 
-    results.forEach((place) => {
+    results.forEach((place, idx) => {
       if (!place) return;
       resolved[place.id] = place;
 
-      const isPrimary = place.id === 'burgos80' || place.id === 'main';
+      const isPrimary = idx === 0 || place.id === 'burgos80' || place.id === 'main';
       const pin = new PinElement({
         background: isPrimary ? '#1E3A2F' : '#FFFFFF',
         borderColor: isPrimary ? '#111210' : '#1E3A2F',
